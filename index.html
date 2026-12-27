@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>十分鐘複習</title>
+<script>
+/* LINE 內建瀏覽器的紀錄可能會不見：自動改用手機的 Safari 或 Chrome 開 */
+if (/\bLine\//i.test(navigator.userAgent) && !/openExternalBrowser=1/.test(location.search)) location.replace(location.pathname + "?openExternalBrowser=1");
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="十分鐘複習">
+<meta name="theme-color" content="#fcefcf" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#281b12" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-512.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Noto+Sans+TC:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fcefcf,#281b12);--card:light-dark(#fffaf0,#3a291c);--face:light-dark(#fbe3a6,#58401f);--ink:light-dark(#46301d,#fbeedb);--mute:light-dark(#7d6249,#cdb396);--line:light-dark(#ecd9b4,#5a4330);--btn:light-dark(#f3d7a8,#6a4c2e);--edge:light-dark(#dab47a,#452f1b);--go:light-dark(#8b5528,#f0b765);--goi:light-dark(#fff,#2f1e10);--goe:light-dark(#643a17,#b17f39);--ok:light-dark(#bfe6bd,#2f5f3c);--oke:light-dark(#86c488,#1f4229);--no:light-dark(#f9c0ab,#7c3a2a);--noe:light-dark(#e08d70,#55251a);--red:light-dark(#b93d1c,#ffab90)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-weight:600;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+h1,h2,h3,.r{font-family:Nunito,Huninn,"PingFang TC","Microsoft JhengHei",sans-serif;font-weight:800;margin:0;line-height:1.3}
+h1{font-size:28px}h2{font-size:22px}h3{font-size:17px}p{margin:0}
+button{cursor:pointer;border:0;border-radius:18px;min-height:50px;padding:10px 18px;background:var(--btn);box-shadow:0 4px var(--edge);font-weight:800}
+button:active{transform:translateY(3px);box-shadow:0 1px var(--edge)}button:disabled{cursor:default;transform:none}
+.go{background:var(--go);color:var(--goi);box-shadow:0 4px var(--goe)}
+.flat{background:transparent;box-shadow:none;color:var(--mute)}.flat:active{transform:none;box-shadow:none}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+main{max-width:600px;margin:auto;padding:20px 18px 112px}
+.mute{color:var(--mute);font-weight:600}.box{background:var(--card);border-radius:26px;padding:20px;margin-top:18px}
+.row{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}.row button{flex:1 1 130px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.top span{font-size:14px}
+.sub2{background:var(--card);border-radius:30px;padding:22px;margin-top:20px;overflow:hidden}
+.sub2 h2{font-size:34px}.sub2 .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:86px}
+.tiles{display:flex;flex:none;gap:5px}.tiles b{display:grid;place-items:center;width:40px;height:48px;border-radius:12px;background:var(--face);font-size:24px;font-weight:900;box-shadow:0 4px var(--edge)}
+.tiles b:nth-child(odd){transform:translateY(-6px) rotate(-6deg)}.tiles b:nth-child(even){transform:translateY(6px) rotate(5deg)}
+.blk{display:flex;flex:none;flex-wrap:wrap;gap:6px;width:150px;justify-content:flex-end}.blk b{border-radius:11px;padding:3px 11px;background:var(--face);box-shadow:0 3px var(--edge);font-size:17px}.blk .x{background:var(--ok);box-shadow:0 3px var(--oke)}
+.fin{color:var(--ink);font-weight:800}.fin::before{content:"✓ "}
+.week{display:flex;justify-content:space-between;margin-top:24px;font-size:14px;text-align:center}
+.week span::before{content:"";display:block;width:28px;height:28px;margin:0 auto 4px;border-radius:50%;border:3px solid var(--edge)}.week .y::before{background:var(--go);border-color:var(--go)}
+</style>
+<section id="v-today">
+  <div class="box" id="tip" style="margin-bottom:26px" hidden><h2 id="tipT"></h2><p id="tipP" style="margin-top:6px"></p><div class="row" style="margin-top:12px"><button id="tipX">知道了</button></div></div>
+  <div class="top"><h1>十分鐘複習</h1></div>
+  <div class="sub2"><div class="hd"><h2>單字</h2><div class="tiles" aria-hidden="true"><b>w</b><b>o</b><b>r</b><b>d</b></div></div><p class="mute" id="iv"></p><div class="row"><button class="go" id="s-voc">開始</button><button id="c-voc">選單字範圍</button></div></div>
+  <div class="sub2"><div class="hd"><h2>文法</h2><div class="blk" aria-hidden="true"><b>He</b><b>is</b><b class="x">a</b><b>student</b></div></div><p class="mute" id="ig"></p><div class="row"><button class="go" id="s-gram">開始</button><button id="c-gram">選題型</button></div></div>
+  <div class="week" id="week" aria-label="最近七天"></div>
+  <p class="mute" id="wkN" style="margin-top:12px"></p>
+  <p class="mute" id="warn" style="margin-top:14px"></p>
+</section>
+
+<style>
+.back{padding:0;min-width:44px;text-align:start;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}.grid button{min-height:74px;font-size:18px;line-height:1.35}.grid small{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.chips button{min-height:44px;padding:6px 13px;font-size:14px;border-radius:14px}#topics h3{margin-top:18px}
+.chips [aria-pressed=false]{background:transparent;box-shadow:inset 0 0 0 2px var(--line);color:var(--mute)}
+</style>
+<section id="v-cat" hidden>
+  <button class="flat back" id="catBack">返回</button>
+  <h1 id="catT"></h1><p class="mute" id="catN"></p>
+  <div class="grid" id="kinds"></div>
+  <div class="box" id="unitBox"><p class="mute">這裡由老師設定，學生不用動。亮起來的單元才會考。</p><div class="chips" id="units"></div></div>
+  <div class="box" id="lvBox"><h2>難度</h2><p class="mute" style="margin-top:4px">A++ 挑戰要看長句結構、前後文，或同時判斷兩個文法點。</p><div class="chips" id="lv"></div></div>
+  <div class="box" id="topicBox"><h2>選一個主題練 8 題</h2><div id="topics"></div><div class="chips" style="border-top:2px solid var(--line);padding-top:14px"><button id="b6">也考第六冊的句型</button></div><p class="mute" style="margin-top:8px;font-size:15px">包括 used to、neither…nor、so…that、too…to、So do I。教過再打開。</p></div>
+</section>
+
+<style>
+.bar{display:flex;align-items:center;gap:12px}.bar div{flex:1;height:12px;border-radius:9px;background:var(--line);overflow:hidden}.bar div i{display:block;height:100%;background:var(--go);width:0;transition:width .25s}
+.facec{position:relative;background:var(--face);border-radius:26px;padding:16px 20px 22px;margin-top:16px;text-align:center}
+.facec .kind{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);min-height:44px;align-items:center}
+.facec.big{min-height:230px;display:flex;flex-direction:column}.facec.big .mid{flex:1;display:grid;place-content:center;gap:4px;justify-items:center}
+.w{font-size:clamp(34px,11vw,50px);line-height:1.15;font-weight:900;overflow-wrap:anywhere}.w.zh{font-size:clamp(26px,8vw,36px)}
+.ask{font-size:20px;line-height:1.6;overflow-wrap:anywhere;text-align:start}.ask mark{background:var(--go);color:var(--goi);border-radius:7px;padding:0 6px}
+.ask u{text-decoration:none;display:inline-block;min-width:3.2em;border-bottom:3px solid var(--ink);line-height:1.2}
+.sub{margin-top:6px;color:var(--mute);font-size:15px;text-align:start}
+.opts{display:grid;gap:13px;margin-top:20px}.opts button{font-size:18px;min-height:56px;padding:12px 18px}.opts.l button{text-align:start;font-size:17px}.opts small{display:block;font-size:14px;font-weight:600;margin-top:3px;line-height:1.5}
+.good,.slots .good{background:var(--ok)!important;box-shadow:0 4px var(--oke)!important}.bad{background:var(--no)!important;box-shadow:0 4px var(--noe)!important}
+.field{width:100%;margin-top:18px;padding:13px 15px;font-size:18px;border:3px solid var(--line);border-radius:18px;background:var(--card)}
+textarea.field{min-height:92px;resize:vertical;display:block}
+.toks{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.toks button{padding:6px 13px;font-size:18px;min-height:46px;border-radius:14px}.toks [aria-pressed=true]{background:var(--no);box-shadow:0 4px var(--noe)}
+.line{min-height:66px;border-bottom:3px solid var(--edge);padding-bottom:12px}
+.slots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:28px;font-weight:900;line-height:1.2}.slots span{min-width:.85em;border-bottom:3px solid var(--ink);text-align:center}
+.ltr{justify-content:center}.ltr button{width:48px;min-height:54px;padding:0;font-size:24px;font-weight:900}
+.dc{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 7px;font-size:19px;margin-top:18px}.dc input{width:6.4em;border:0;border-bottom:3px solid var(--edge);background:transparent;font-size:18px;padding:6px 2px;border-radius:0}
+.fb{border-radius:20px;padding:14px 18px;margin-top:20px;background:var(--ok);scroll-margin-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+/* 作答按鈕固定在底部，解析多長都不會把它推走。打字題在送出前留在輸入框下面，才不會被鍵盤蓋住 */
+#act:not(.typing){position:fixed;inset:auto 0 0;z-index:3;margin:0;flex-wrap:nowrap;background:var(--bg);border-top:2px solid var(--line);padding:12px max(18px,calc((100% - 564px)/2)) calc(16px + env(safe-area-inset-bottom,0px))}
+#act #guess{flex:0 1 auto}#act:not(.typing) .go{flex:2 1 0}#act:not(.typing) #g{flex:1 1 0;padding-inline:8px}.fb.no{background:var(--no)}.fb.hint{background:var(--face)}
+.fb b{font-weight:900}.fb p+p{margin-top:6px}.fb s{color:var(--red);text-decoration-thickness:2px}.fb em{font-style:normal;font-weight:900;border-bottom:3px solid var(--red)}
+</style>
+<section id="v-play" hidden>
+  <div class="bar"><button class="flat back" id="quit" aria-label="先離開，進度會保留">離開</button><div><i id="prog"></i></div><span id="cnt"></span></div>
+  <div id="q"></div>
+</section>
+
+<style>
+.big1{font-size:clamp(52px,17vw,80px);font-weight:900;line-height:1.05;margin-top:8px}.big1 small{font-size:19px;font-weight:800}
+.wl{list-style:none;padding:0;margin:12px 0 0}.wl li{padding:12px 0;border-top:2px solid var(--line);overflow-wrap:anywhere}.wl small{color:var(--mute);font-size:14px}
+</style>
+<section id="v-done" hidden>
+  <div class="box"><h2 id="dT"></h2><p class="big1" id="dNum"></p><p id="dMsg" class="mute"></p><ul class="wl" id="dList"></ul></div>
+  <div class="row"><button class="go" id="other"></button><button id="again">再做一疊</button><button id="toRep">複製回報</button></div>
+</section>
+
+<style>
+.wk{display:grid;gap:5px;width:100%;text-align:start;background:transparent;box-shadow:none;padding:11px 0;border-radius:0;border-top:2px solid var(--line)}.wk:active{transform:none;box-shadow:none}
+.wk span{display:flex;justify-content:space-between;gap:10px}.wk div{height:15px;border-radius:8px;background:var(--line);overflow:hidden}.wk i{display:block;height:100%;background:var(--go)}.wk.low i{background:var(--red)}
+#repBox{font-size:15px;min-height:200px}
+</style>
+<section id="v-weak" hidden>
+  <h1 id="wkT">弱點</h1><p class="mute">最近四週一次就答對的比例。點一項，馬上練 8 題。</p>
+  <div class="box"><h2>單字</h2><div id="wk-voc" style="margin-top:10px"></div></div>
+  <div class="box"><h2>文法</h2><div id="wk-gram" style="margin-top:10px"></div></div>
+  <div class="box"><h2>這週的回報</h2><p class="mute">最近七天的對錯和寫過的答案，貼到 LINE 傳給老師。</p>
+  <textarea class="field" id="repBox" readonly aria-label="回報內容"></textarea><div class="row"><button class="go" id="copyRep">複製回報</button></div></div>
+</section>
+
+<style>
+#v-teach ol{padding-inline-start:1.3em;margin:10px 0 0}#v-teach li+li{margin-top:8px}
+pre{background:var(--face);border-radius:16px;padding:13px;margin:12px 0 0;font:600 15px/1.7 Nunito,"Noto Sans TC",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+details{border-top:2px solid var(--line);padding:4px 0}summary{cursor:pointer;min-height:46px;display:flex;align-items:center;justify-content:space-between;font-weight:800}summary::after{content:"看題目";font-size:14px;font-weight:600;color:var(--mute)}details[open]>summary::after{content:"收起"}
+details ul{margin:0 0 12px;padding-inline-start:1.2em;font-size:15px}details li{margin-top:8px;overflow-wrap:anywhere}.msg{margin-top:14px}
+</style>
+<section id="v-teach" hidden>
+  <h1>老師專用</h1>
+  <div class="box"><h2>怎麼搭配上課</h2><ol>
+    <li>用學生的手機打開「選單字範圍」，勾選背過的單元，之後每週多勾一個。這個設定只存在那支手機。</li>
+    <li>學生每天做單字 20 題、文法 8 題。答錯的隔天再考，答對的隔越久才再出現。同一個字會從看懂慢慢考到拼得出來。欠的複習太多時會先停新題。</li>
+    <li>上課前請他複製「這週的回報」傳給你，出小考時可以直接貼給 Claude。</li>
+    <li>課堂上要複習某個主題，到「弱點」頁點一下就有 8 題。</li></ol></div>
+  <div class="box"><h2>加題目</h2><p style="margin-top:6px">一行一題，兩種寫法可以混著貼。新題會排在下一疊最前面。</p>
+<pre>accident, 意外, I broke the cup by accident.
+If it ___ tomorrow, we will stay home. = rains | will rain | rained | rain</pre>
+    <p class="mute" style="margin-top:10px;font-size:15px">第一種放進單字，考拼字，例句可省略。第二種放進文法，考四選一，第一個選項寫正解，出題時會打散。題目只存在貼上的那支手機，所以把同一段文字用 LINE 傳給學生，請他也貼在這裡。</p>
+    <textarea class="field" id="pack" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="要加入的題目"></textarea>
+    <div class="row"><button class="go" id="addPack">加入</button><button id="clrPack">清掉加過的題目</button></div><p class="msg" id="packMsg" role="status"></p></div>
+  <div class="box"><h2>全部題目</h2><p class="mute" style="margin:6px 0 12px" id="allNote"></p><div id="all"></div></div>
+  <div class="box"><h2>換手機或備份</h2><p class="mute" style="margin-top:6px">進度存在這支手機的瀏覽器。清除瀏覽資料會不見，所以偶爾備份一次。</p>
+    <textarea class="field" id="bak" autocapitalize="off" spellcheck="false" aria-label="備份碼" placeholder="備份碼會出現在這裡，也可以把備份碼貼進來"></textarea>
+    <div class="row"><button id="mkBak">產生備份碼</button><button id="rdBak">用備份碼還原</button></div><p class="msg" id="bakMsg" role="status"></p></div>
+</section>
+</main>
+
+<style>
+nav{position:fixed;inset:auto 0 0;background:var(--card);display:flex;justify-content:center;border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
+nav button,nav button:active{flex:0 1 200px;background:transparent;box-shadow:none;transform:none;border-radius:0;min-height:62px;color:var(--mute)}nav button[aria-current=page]{color:var(--ink);box-shadow:inset 0 5px var(--go)}
+</style>
+<nav id="nav"><button data-v="today">今天</button><button data-v="weak">弱點</button><button data-v="teach">老師</button></nav>
+
+<script src="items.js"></script>
+<script src="words.js"></script>
+<script src="hard.js"></script>
+<script src="gen.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
