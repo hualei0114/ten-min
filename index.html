@@ -136,12 +136,24 @@ nav button,nav button:active{flex:0 1 200px;background:transparent;box-shadow:no
 </style>
 <nav id="nav"><button data-v="today">今天</button><button data-v="weak">弱點</button></nav>
 
-<script src="items.js"></script>
-<script src="words.js"></script>
-<script src="hard.js"></script>
-<script src="gen.js"></script>
-<script src="logic.js"></script>
-<script src="app.js"></script>
-<script src="site.js"></script>
+<script src="items.js?v=d66209b7"></script>
+<script src="words.js?v=d66209b7"></script>
+<script src="hard.js?v=d66209b7"></script>
+<script src="gen.js?v=d66209b7"></script>
+<script src="logic.js?v=d66209b7"></script>
+<script src="app.js?v=d66209b7"></script>
+<script src="site.js?v=d66209b7"></script>
+<script>
+/* 保險：程式沒有正常啟動（多半是手機留著舊檔），就重新抓一次檔案再開；還是不行就告訴他怎麼做 */
+(async () => {
+  const ok = () => document.getElementById("iv").textContent, K = "ten-min-retry";
+  let tried = "1"; try { tried = sessionStorage.getItem(K); if (ok()) sessionStorage.removeItem(K) } catch {}
+  if (ok()) return;
+  if (!tried) {
+    try { sessionStorage.setItem(K, "1"); await Promise.all([...document.scripts].map(s => s.src).concat(location.pathname).filter(Boolean).map(u => fetch(u, {cache:"reload"}))); return location.reload() } catch {}
+  }
+  document.getElementById("iv").textContent = "沒有載入完成，請關掉再重新打開。";
+})();
+</script>
 </body>
 </html>
