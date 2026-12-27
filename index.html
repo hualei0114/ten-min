@@ -128,38 +128,13 @@ textarea.field{min-height:92px;resize:vertical;display:block}
   <div class="box"><h2>這週的回報</h2><p class="mute">最近七天的對錯和寫過的答案，貼到 LINE 傳給老師。</p>
   <textarea class="field" id="repBox" readonly aria-label="回報內容"></textarea><div class="row"><button class="go" id="copyRep">複製回報</button></div></div>
 </section>
-
-<style>
-#v-teach ol{padding-inline-start:1.3em;margin:10px 0 0}#v-teach li+li{margin-top:8px}
-pre{background:var(--face);border-radius:16px;padding:13px;margin:12px 0 0;font:600 15px/1.7 Nunito,"Noto Sans TC",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
-details{border-top:2px solid var(--line);padding:4px 0}summary{cursor:pointer;min-height:46px;display:flex;align-items:center;justify-content:space-between;font-weight:800}summary::after{content:"看題目";font-size:14px;font-weight:600;color:var(--mute)}details[open]>summary::after{content:"收起"}
-details ul{margin:0 0 12px;padding-inline-start:1.2em;font-size:15px}details li{margin-top:8px;overflow-wrap:anywhere}.msg{margin-top:14px}
-</style>
-<section id="v-teach" hidden>
-  <h1>老師專用</h1>
-  <div class="box"><h2>怎麼搭配上課</h2><ol>
-    <li>用學生的手機打開「選單字範圍」，勾選背過的單元，之後每週多勾一個。這個設定只存在那支手機。</li>
-    <li>學生每天做單字 20 題、文法 8 題。答錯的隔天再考，答對的隔越久才再出現。同一個字會從看懂慢慢考到拼得出來。欠的複習太多時會先停新題。</li>
-    <li>上課前請他複製「這週的回報」傳給你，出小考時可以直接貼給 Claude。</li>
-    <li>課堂上要複習某個主題，到「弱點」頁點一下就有 8 題。</li></ol></div>
-  <div class="box"><h2>加題目</h2><p style="margin-top:6px">一行一題，兩種寫法可以混著貼。新題會排在下一疊最前面。</p>
-<pre>accident, 意外, I broke the cup by accident.
-If it ___ tomorrow, we will stay home. = rains | will rain | rained | rain</pre>
-    <p class="mute" style="margin-top:10px;font-size:15px">第一種放進單字，考拼字，例句可省略。第二種放進文法，考四選一，第一個選項寫正解，出題時會打散。題目只存在貼上的那支手機，所以把同一段文字用 LINE 傳給學生，請他也貼在這裡。</p>
-    <textarea class="field" id="pack" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="要加入的題目"></textarea>
-    <div class="row"><button class="go" id="addPack">加入</button><button id="clrPack">清掉加過的題目</button></div><p class="msg" id="packMsg" role="status"></p></div>
-  <div class="box"><h2>全部題目</h2><p class="mute" style="margin:6px 0 12px" id="allNote"></p><div id="all"></div></div>
-  <div class="box"><h2>換手機或備份</h2><p class="mute" style="margin-top:6px">進度存在這支手機的瀏覽器。清除瀏覽資料會不見，所以偶爾備份一次。</p>
-    <textarea class="field" id="bak" autocapitalize="off" spellcheck="false" aria-label="備份碼" placeholder="備份碼會出現在這裡，也可以把備份碼貼進來"></textarea>
-    <div class="row"><button id="mkBak">產生備份碼</button><button id="rdBak">用備份碼還原</button></div><p class="msg" id="bakMsg" role="status"></p></div>
-</section>
 </main>
 
 <style>
 nav{position:fixed;inset:auto 0 0;background:var(--card);display:flex;justify-content:center;border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
 nav button,nav button:active{flex:0 1 200px;background:transparent;box-shadow:none;transform:none;border-radius:0;min-height:62px;color:var(--mute)}nav button[aria-current=page]{color:var(--ink);box-shadow:inset 0 5px var(--go)}
 </style>
-<nav id="nav"><button data-v="today">今天</button><button data-v="weak">弱點</button><button data-v="teach">老師</button></nav>
+<nav id="nav"><button data-v="today">今天</button><button data-v="weak">弱點</button></nav>
 
 <script src="items.js"></script>
 <script src="words.js"></script>

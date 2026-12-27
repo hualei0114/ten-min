@@ -46,23 +46,7 @@ const flat = (items, packs, words) => {
   for (const q of out) q.cat = VOC.has(q.k) ? "voc" : "gram";
   return out;
 };
-/* 加題目：「題目 ___ = 正解 | 錯 | 錯 | 錯」是選擇題；「單字, 中文, 例句」是拼字 */
 const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36) };
-const parsePack = text => {
-  const ok = [], bad = [];
-  for (const raw of String(text).split(/\r?\n/)) {
-    const line = raw.trim(); if (!line) continue;
-    const eq = line.split(/\s*[=＝]\s*/);
-    if (eq.length === 2) { const o = eq[1].split(/\s*[|｜]\s*/).filter(Boolean); if (o.length === 4 && new Set(o).size === 4) ok.push({k:"mc",sub:"h",id:"u-"+hash(line),tag:"老師加的題目",s:eq[0].replace(/_{2,}/g, "___"),opts:o,u:1}); else bad.push(line); continue }
-    const m = /^([a-z][a-z' .-]*?)\s*[,，\t]\s*([^,，\t]+?)\s*(?:[,，\t]\s*(.+))?$/i.exec(line);
-    if (m && /[\u4e00-\u9fff]/.test(m[2])) {
-      const w = m[1].trim(), re = new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i");
-      ok.push({k:"sp",id:"u-"+hash(w.toLowerCase()+m[2]),tag:"老師加的題目",a:w,zh:m[2],s:m[3] && re.test(m[3]) ? m[3].replace(re, "___") : "",u:1}); continue;
-    }
-    bad.push(line);
-  }
-  return {ok, bad};
-};
 
 /* 單字越熟，考法越難：英→中 → 中→英 → 字母拼字、語塊、英英解釋輪流 → 自己拼。答錯時用同一種考法重考 */
 const plain = q => /^[A-Za-z]{3,}$/.test(q.w);
@@ -141,5 +125,5 @@ const report = (all, log, today) => {
   if (cl.length) out.push("", "他覺得自己的寫法也對，請老師看", ...cl.slice(0, 6));
   return out.join("\n");
 };
-return {KIND, SUB, MODE, MTAG, POS, modeOf, choices, near, DONE, day, dayOf, md, grade, flat, parsePack, pick, stats, report, answerOf, askOf};
+return {KIND, SUB, MODE, MTAG, POS, modeOf, choices, near, DONE, day, dayOf, md, grade, flat, pick, stats, report, answerOf, askOf};
 })();

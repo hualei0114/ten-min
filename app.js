@@ -14,10 +14,10 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 const copy = async (t, box) => { try { await navigator.clipboard.writeText(t); return true } catch { box.focus(); box.select(); try { return document.execCommand("copy") } catch { return false } } };
 
 const show = v => {
-  view = v; for (const x of ["today","cat","play","done","weak","teach"]) $("v-" + x).hidden = x !== v;
+  view = v; for (const x of ["today","cat","play","done","weak"]) $("v-" + x).hidden = x !== v;
   $("nav").hidden = v === "play";
   for (const b of $("nav").children) b.dataset.v === (v === "cat" ? "today" : v) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
-  if (v === "today") today(); if (v === "cat") catv(); if (v === "weak") weak(); if (v === "teach") teach();
+  if (v === "today") today(); if (v === "cat") catv(); if (v === "weak") weak();
   scrollTo(0, 0);
 };
 
@@ -177,40 +177,16 @@ $("v-weak").addEventListener("click", e => { const b = e.target.closest(".wk"); 
 const doCopy = async () => { const y = await copy($("repBox").value, $("repBox")); $("copyRep").textContent = y ? "已複製，去 LINE 貼上" : "請長按上面的文字複製"; setTimeout(() => $("copyRep").textContent = "複製回報", 4000) };
 $("copyRep").onclick = doCopy;
 
-/* ---- 老師 ---- */
-let groups = {};
-const teach = () => {
-  groups = {}; const un = Object.fromEntries(window.WORDS.map(([u, n]) => [u, `U${String(u).padStart(2, "0")} ${n}`]));
-  for (const [g] of window.TOPICS) groups[g] = []; for (const q of all) (groups[q.k === "wd" ? un[q.u] : q.tag] ||= []).push(q);
-  const n = f => all.filter(f).length;
-  $("allNote").textContent = `單字 ${n(q => q.k === "wd")} 個，每個會從選意思慢慢考到自己拼出來。文法有 ${n(q => q.cat === "gram" && !q.gen)} 題情境題、${n(q => q.sub === "g")} 組變化題和 ${n(q => q.sub === "s")} 組「哪句正確」，後兩種每次的句子或選項都會換。覺得哪題不好，把那一句貼給 Claude 就能改。`;
-  $("all").innerHTML = Object.entries(groups).filter(x => x[1].length).map(([g, v]) => `<details data-g="${esc(g)}"><summary>${esc(g)}<span class="mute" style="margin-inline-start:auto;padding-inline-end:12px">${v.length}</span></summary><ul></ul></details>`).join("");
-};
-const fill = d => { d.querySelector("ul").innerHTML = groups[d.dataset.g].map(x => { const q = x.gen ? {...x, ...window.GEN.make(x.id)} : x; return `<li>${x.gen ? `<span class="mute">${L.SUB[x.sub]}　</span>` : ""}${esc(L.askOf(q))}<br><b lang="en">${esc(L.answerOf(q))}</b>${q.phr ? `<br><span class="mute"><span lang="en">${esc(q.phr)}</span>　${esc(q.pz)}</span>` : ""}</li>` }).join("") };
-$("all").addEventListener("toggle", e => { if (e.target.open) fill(e.target) }, true);
-$("addPack").onclick = () => {
-  const {ok, bad} = L.parsePack($("pack").value), have = new Set(S.packs.map(p => p.id)), add = ok.filter(p => !have.has(p.id) && have.add(p.id));
-  S.packs.push(...add); save(); index(); teach();
-  $("packMsg").textContent = (add.length ? `加了 ${add.length} 題。` : ok.length ? "這些題目之前加過了。" : "沒有看到可以加的題目。") + (bad.length ? `有 ${bad.length} 行看不懂：${bad.slice(0, 3).join("；")}` : "");
-  if (!bad.length && add.length) $("pack").value = "";
-};
-let sure = 0;
-$("clrPack").onclick = () => { if (!S.packs.length) return void ($("packMsg").textContent = "目前沒有加過的題目。"); if (Date.now() - sure > 5000) { sure = Date.now(); return void ($("packMsg").textContent = `會刪掉 ${S.packs.length} 題，再按一次確定。`) } S.packs = []; save(); index(); teach(); $("packMsg").textContent = "清掉了。" };
-$("mkBak").onclick = async () => { $("bak").value = "TEN1:" + btoa(unescape(encodeURIComponent(JSON.stringify({cards:S.cards, log:S.log.slice(-400), packs:S.packs, units:S.units, lv:S.lv, b6:S.b6})))); $("bakMsg").textContent = await copy($("bak").value, $("bak")) ? "已複製，貼到 LINE Keep 或記事本存起來。" : "請長按上面的文字複製。" };
-$("rdBak").onclick = () => { try { const t = JSON.parse(decodeURIComponent(escape(atob($("bak").value.trim().replace(/^TEN1:/, ""))))); if (!t.cards || !Array.isArray(t.log)) throw 0; S = {...S, ...t, packs: Array.isArray(t.packs) ? t.packs : [], units: Array.isArray(t.units) && t.units.length ? t.units : S.units, sess:{}, fin:S.fin}; noLs(); save(); index(); teach(); $("bakMsg").textContent = `還原好了，做過 ${Object.keys(S.cards).length} 題。` } catch { $("bakMsg").textContent = "備份碼不完整，請整段複製再貼一次。" } };
-
 $("nav").onclick = e => { const v = e.target.dataset?.v; if (v) { try { history.replaceState(null, "", "#" + v) } catch {} show(v) } };
-addEventListener("hashchange", () => { const h = location.hash.slice(1); if (["today","weak","teach"].includes(h) && h !== view) show(h) });
-addEventListener("claude:export", e => { try { e.detail.setRows("#all", all.map(x => { const q = x.gen ? {...x, ...window.GEN.make(x.id)} : x; return {主題:q.tag, 題目:L.askOf(q), 答案:L.answerOf(q)} })) } catch {} });
+addEventListener("hashchange", () => { const h = location.hash.slice(1); if (["today","weak"].includes(h) && h !== view) show(h) });
 
 index(); noLs();
 for (const c in S.sess) { const x = S.sess[c]; if (!x) continue; const ok = id => map[id.split("#")[0]], n = k => x.ids.slice(0, k).filter(ok).length, i = n(x.i), base = n(x.base); x.ids = x.ids.filter(ok); x.i = i; x.base = base; if (i >= x.ids.length) S.sess[c] = null } /* 題庫拿掉的題目，從做到一半的那疊抽掉 */
 const start = d => {
-  const h = location.hash.slice(1), v = d?.v || (["weak","teach"].includes(h) ? h : "today");
+  const h = location.hash.slice(1), v = d?.v || (h === "weak" ? h : "today");
   if (d?.c) cat = d.c;
   if (v === "play" && live(cat)) { show("play"); ask(); if (d.t && $("ans")) { $("ans").value = d.t } } else show(v === "done" || v === "play" ? "today" : v);
-  if (d?.p) $("pack").value = d.p;
 };
-window.claude?.hot?.snapshot(() => ({v:view, c:cat, t:cur?.q.k === "tr" && !cur.over ? $("ans")?.value || "" : "", p:$("pack").value}));
+window.claude?.hot?.snapshot(() => ({v:view, c:cat, t:cur?.q.k === "tr" && !cur.over ? $("ans")?.value || "" : ""}));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
