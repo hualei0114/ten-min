@@ -2,7 +2,7 @@
 {
 const $ = i => document.getElementById(i), KEY = "ten-min-v1";
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let S = {cards:{}, log:[], packs:[], units:[5,6,7,8,9,10,11,12,13,14], lv:0, b6:0, sess:{}, fin:{}}, kept = true, all = [], map = {}, cur = null, view = "today", cat = "voc";
+let S = {cards:{}, log:[], packs:[], units:[5,6,7,8,9,10,11,12,13,14], auto:1, lv:0, b6:0, sess:{}, fin:{}}, kept = true, all = [], map = {}, cur = null, view = "today", cat = "voc";
 const NAME = {voc:"單字", gram:"文法"}, SIZE = {voc:20, gram:8}; /* 每天固定題數 */
 try { const t = JSON.parse(localStorage.getItem(KEY)); if (t && t.cards) S = {...S, ...t}; if (!S.sess || S.sess.ids) S.sess = {} } catch { kept = false }
 const save = () => { if (S.log.length > 2500) S.log = S.log.slice(-2500); try { localStorage.setItem(KEY, JSON.stringify(S)); kept = true } catch { kept = false } };
@@ -23,15 +23,19 @@ const show = v => {
 
 /* ---- 今天 ---- */
 const LV = [["0","混合"],["1","A 到 A+"],["2","A++ 挑戰"]];
-const inRange = q => q.k === "wd" ? S.units.includes(q.u) : q.cat !== "gram" || q.u || (!S.lv || q.lv === S.lv) && (S.b6 || !q.b6), live = c => { const s = S.sess[c]; return s && s.i < s.ids.length ? s : null };
+/* auto：照進度表每週一自動換範圍；手動點單元就停用 */
+const units = () => S.auto ? L.planOf(L.day()).units : S.units, stacks = c => c === "voc" && S.auto ? L.planOf(L.day()).n : 1;
+const U = u => "U" + String(u).padStart(2, "0"), uName = v => v.length === window.WORDS.length ? "全部單元" : v.length === 1 ? U(v[0]) + " " + window.WORDS.find(x => x[0] === v[0])[1] : v.length > 2 && v.at(-1) - v[0] === v.length - 1 ? U(v[0]) + "–" + U(v.at(-1)) : v.map(U).join("、");
+const inRange = q => q.k === "wd" ? units().includes(q.u) : q.cat !== "gram" || q.u || (!S.lv || q.lv === S.lv) && (S.b6 || !q.b6), live = c => { const s = S.sess[c]; return s && s.i < s.ids.length ? s : null };
 const today = () => {
   const t = L.day();
   ["voc","gram"].forEach(c => {
     const v = all.filter(q => q.cat === c && inRange(q)), due = v.filter(q => S.cards[q.id] && S.cards[q.id].d <= t).length, left = v.filter(q => !S.cards[q.id]).length, s = live(c);
     const n = SIZE[c], fin = S.fin[c] === t, b = $("s-" + c), e = $(c === "voc" ? "iv" : "ig");
-    e.textContent = fin ? "今天這疊做完了" : `今天 ${n} 題` + (!due ? "" : due > n * 2 ? "，先把舊的複習完" : left ? "，有複習也有新題" : "，都是複習"); e.classList.toggle("fin", fin);
+    const m = stacks(c), did1 = m > 1 && S.vn?.[0] === t && S.vn[1]; e.textContent = fin ? m > 1 ? `今天 ${m} 疊都做完了` : "今天這疊做完了" : did1 ? `做完 ${did1} 疊，今天還有 ${m - did1} 疊` : (m > 1 ? `今天 ${m} 疊，每疊 ${n} 題` : `今天 ${n} 題`) + (!due ? "" : due > n * 2 ? "，先把舊的複習完" : left ? "，有複習也有新題" : "，都是複習"); e.classList.toggle("fin", fin);
     b.textContent = s ? s.i < s.base ? `繼續，剩 ${s.base - s.i} 題` : `繼續重做，剩 ${s.ids.length - s.i} 題` : fin ? "再做一疊" : "開始"; b.classList.toggle("go", !fin || !!s);
   });
+  const pl = S.auto && L.planOf(t); $("rng").textContent = pl ? `這週範圍：${uName(pl.units)}${pl.note ? `（${pl.note}）` : ""}` : `範圍：${uName(S.units)}`;
   const did = new Set(S.log.map(e => e.d));
   $("week").innerHTML = [...Array(7)].map((_, k) => { const d = t - 6 + k; return `<span class="${did.has(d) ? "y" : ""}">${k === 6 ? "今天" : L.md(d)}</span>` }).join("");
   const wk = [...Array(7)].filter((_, k) => did.has(t - k)).length; $("wkN").textContent = wk ? `最近七天做了 ${wk} 天` : "";
@@ -40,9 +44,9 @@ const today = () => {
 /* opt: {mode 單字考法, kind 單字題型, sub 文法題型, tag 主題, drill 指定練習} */
 const begin = (c, opt = {}) => {
   const size = opt.drill ? 8 : SIZE[c];
-  const ids = L.pick(all, S.cards, size, L.day(), {...opt, kind:opt.mode ? "wd" : opt.kind, cat:c, units:S.units, lv:S.lv, b6:S.b6});
+  const ids = L.pick(all, S.cards, size, L.day(), {...opt, kind:opt.mode ? "wd" : opt.kind, cat:c, units:units(), rev:c === "voc" && S.auto && !opt.drill && L.planOf(L.day()).rev, lv:S.lv, b6:S.b6});
   if (!ids.length) return false;
-  cat = c; S.sess[c] = {ids, i:0, base:ids.length, res:{}, modes:{}, mode:opt.mode || "", drill:opt.drill ? 1 : 0}; save(); show("play"); ask(); return true;
+  cat = c; S.sess[c] = {ids, i:0, base:ids.length, res:{}, modes:{}, mode:opt.mode || "", drill:opt.drill ? 1 : 0, u:units().join()}; save(); show("play"); ask(); return true;
 };
 for (const c of ["voc","gram"]) {
   $("s-" + c).onclick = () => { if (live(c)) { cat = c; show("play"); ask() } else begin(c) };
@@ -60,7 +64,8 @@ const catv = () => {
   $("catT").textContent = cat === "voc" ? "單字範圍" : "文法"; $("catN").textContent = cntOf(v);
   $("kinds").hidden = cat === "voc"; $("kinds").innerHTML = TYPES.map(([b, d]) => `<button data-s="${b}">${L.SUB[b]}<small>${d}</small></button>`).join("");
   $("unitBox").hidden = cat !== "voc"; $("topicBox").hidden = cat !== "gram";
-  $("units").innerHTML = window.WORDS.map(([u, n]) => `<button data-u="${u}" aria-pressed="${S.units.includes(u)}">U${String(u).padStart(2, "0")} ${esc(n)}</button>`).join("");
+  $("units").innerHTML = window.WORDS.map(([u, n]) => `<button data-u="${u}" aria-pressed="${units().includes(u)}">${U(u)} ${esc(n)}</button>`).join("");
+  autoTx();
   $("lvBox").hidden = cat !== "gram"; $("b6").setAttribute("aria-pressed", !!S.b6);
   $("lv").innerHTML = LV.map(([k, n]) => `<button data-f="${k}" aria-pressed="${S.lv === +k}">${n}</button>`).join("");
   const gr = [...new Set(window.TOPICS.map(t => t[1]))];
@@ -68,7 +73,13 @@ const catv = () => {
 };
 $("kinds").onclick = e => { const d = e.target.closest("button")?.dataset; if (d?.s) begin("gram", {sub:d.s, drill:1}) };
 $("topics").onclick = e => { const g = e.target.dataset?.g; if (g) begin("gram", {tag:g, drill:1}) };
-$("units").onclick = e => { const u = +e.target.dataset?.u; if (!u) return; const has = S.units.includes(u); if (has && S.units.length === 1) return; S.units = has ? S.units.filter(x => x !== u) : [...S.units, u].sort((a, b) => a - b); if (S.sess.voc?.i === 0) S.sess.voc = null; save(); e.target.setAttribute("aria-pressed", !has); $("catN").textContent = cntOf(all.filter(q => q.cat === cat && inRange(q))) };
+const autoTx = () => {
+  const p = L.planOf(L.day()); $("auto").setAttribute("aria-pressed", !!S.auto);
+  $("autoT").textContent = S.auto ? `這週 ${uName(p.units)}${p.n > 1 ? `，每天 ${p.n} 疊` : ""}。${p.next ? `${L.md(p.next.d)}（一）換成 ${uName(p.next.units)}。` : "一直到會考。"}` : "已改成手動，範圍不會自己換。點上面的按鈕就能恢復。";
+};
+const newRange = () => { if (S.sess.voc?.i === 0) S.sess.voc = null; save(); catv() };
+$("auto").onclick = () => { if (S.auto) { S.units = [...units()]; S.auto = 0 } else S.auto = 1; newRange() };
+$("units").onclick = e => { const u = +e.target.dataset?.u; if (!u) return; const now = units(), has = now.includes(u); if (has && now.length === 1) return; S.units = has ? now.filter(x => x !== u) : [...now, u].sort((a, b) => a - b); S.auto = 0; newRange() };
 $("lv").onclick = e => { const f = e.target.dataset?.f; if (f) { S.lv = +f; S.sess.gram = null; save(); catv() } };
 $("b6").onclick = () => { S.b6 = S.b6 ? 0 : 1; S.sess.gram = null; save(); catv() };
 
@@ -140,7 +151,7 @@ const check = () => {
   document.querySelectorAll("#q .field").forEach(x => x.disabled = true);
   $("fb").innerHTML = `<div class="fb ${ok ? "" : "no"}" role="status"><p><b>${ok ? second ? "自己改對了" : "答對了" : up ? "看一下答案" : "這題再記一次"}</b></p>${body}</div>`;
   const acts = [];
-  const done = (r, w) => { settle(r, wrote, w); const s = S.sess[cat]; s.i++; if (!s.drill && s.i >= s.base) S.fin[cat] = L.day(); save(); ask() };
+  const done = (r, w) => { settle(r, wrote, w); const s = S.sess[cat]; s.i++; if (!s.drill && s.i === s.base) { const t = L.day(); if (cat === "voc") S.vn = [t, (S.vn?.[0] === t ? S.vn[1] : 0) + 1]; if (cat !== "voc" || S.vn[1] >= stacks(cat)) S.fin[cat] = t } save(); ask() };
   if (ok) { if (!second && !cur.re) acts.push(["g", "其實是猜的", () => done("half", "guess")]); acts.push(["next", "下一題", () => done(second ? "half" : "ok", second ? "second" : "")]) }
   else { acts.push(["next", "下一題", () => done("no", "")]) }
   $("act").classList.remove("typing"); $("act").innerHTML = acts.map(([id, t]) => `<button id="${id}" class="${id === "next" ? "go" : ""}">${t}</button>`).join("");
@@ -157,7 +168,7 @@ const settle = (r, a, w) => {
 const finish = () => {
   const s = S.sess[cat], v = Object.entries(s.res), ok = v.filter(x => x[1] === "ok").length, no = v.filter(x => x[1] === "no").map(x => { const q = map[x[0].split("#")[0]], t = s.txt?.[x[0]]; return q && {...q, t} }).filter(Boolean), o = cat === "voc" ? "gram" : "voc";
   const od = S.fin[o] === L.day() && !live(o), all2 = od && S.fin[cat] === L.day(); $("dT").textContent = s.drill ? "這組練習做完了" : all2 ? "今天的單字和文法都做完了" : `${NAME[cat]}做完了`; $("dNum").innerHTML = `${ok}<small> / ${v.length} 題一次答對</small>`;
-  $("dMsg").textContent = no.length ? "這些明天會再出現：" : "這疊沒有需要重做的，隔幾天會再抽考。";
+  $("dMsg").textContent = no.length ? "這些明天會再出現：" : "這疊沒有需要重做的，隔幾天會再抽考。"; if (cat === "voc" && !s.drill && S.fin.voc !== L.day()) $("dT").textContent = `單字做完 ${S.vn[1]} 疊，今天還有 ${stacks("voc") - S.vn[1]} 疊`;
   $("dList").innerHTML = no.map(q => `<li>${q.k === "wd" ? `<b lang="en">${esc(q.w)}</b><br>${esc(q.zh)}` : `${esc(q.t ? q.t[0] : L.askOf(q))}<br><b lang="en">${esc(q.t ? q.t[1] : L.answerOf(q))}</b><br><small>${esc(q.tag)}</small>`}</li>`).join("");
   $("other").textContent = od ? "回首頁" : `接著做${NAME[o]}`; $("again").textContent = `再做一疊${NAME[cat]}`;
   S.sess[cat] = null; save(); show("done");
@@ -181,6 +192,7 @@ $("nav").onclick = e => { const v = e.target.dataset?.v; if (v) { try { history.
 addEventListener("hashchange", () => { const h = location.hash.slice(1); if (["today","weak"].includes(h) && h !== view) show(h) });
 
 index(); noLs();
+if (S.sess.voc?.i === 0 && S.sess.voc.u !== units().join()) S.sess.voc = null; /* 還沒開始做就換週了，重新出題 */
 for (const c in S.sess) { const x = S.sess[c]; if (!x) continue; const ok = id => map[id.split("#")[0]], n = k => x.ids.slice(0, k).filter(ok).length, i = n(x.i), base = n(x.base); x.ids = x.ids.filter(ok); x.i = i; x.base = base; if (i >= x.ids.length) S.sess[c] = null } /* 題庫拿掉的題目，從做到一半的那疊抽掉 */
 const start = d => {
   const h = location.hash.slice(1), v = d?.v || (h === "weak" ? h : "today");

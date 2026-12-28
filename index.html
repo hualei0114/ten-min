@@ -56,7 +56,7 @@ main{max-width:600px;margin:auto;padding:20px 18px 112px}
 <section id="v-today">
   <div class="box" id="tip" style="margin-bottom:26px" hidden><h2 id="tipT"></h2><p id="tipP" style="margin-top:6px"></p><div class="row" style="margin-top:12px"><button id="tipX">知道了</button></div></div>
   <div class="top"><h1>十分鐘複習</h1></div>
-  <div class="sub2"><div class="hd"><h2>單字</h2><div class="tiles" aria-hidden="true"><b>w</b><b>o</b><b>r</b><b>d</b></div></div><p class="mute" id="iv"></p><div class="row"><button class="go" id="s-voc">開始</button><button id="c-voc">選單字範圍</button></div></div>
+  <div class="sub2"><div class="hd"><h2>單字</h2><div class="tiles" aria-hidden="true"><b>w</b><b>o</b><b>r</b><b>d</b></div></div><p class="mute" id="iv"></p><p class="mute" id="rng"></p><div class="row"><button class="go" id="s-voc">開始</button><button id="c-voc">選單字範圍</button></div></div>
   <div class="sub2"><div class="hd"><h2>文法</h2><div class="blk" aria-hidden="true"><b>He</b><b>is</b><b class="x">a</b><b>student</b></div></div><p class="mute" id="ig"></p><div class="row"><button class="go" id="s-gram">開始</button><button id="c-gram">選題型</button></div></div>
   <div class="week" id="week" aria-label="最近七天"></div>
   <p class="mute" id="wkN" style="margin-top:12px"></p>
@@ -73,7 +73,7 @@ main{max-width:600px;margin:auto;padding:20px 18px 112px}
   <button class="flat back" id="catBack">返回</button>
   <h1 id="catT"></h1><p class="mute" id="catN"></p>
   <div class="grid" id="kinds"></div>
-  <div class="box" id="unitBox"><p class="mute">這裡由老師設定，學生不用動。亮起來的單元才會考。</p><div class="chips" id="units"></div></div>
+  <div class="box" id="unitBox"><div class="chips" style="margin-top:0"><button id="auto">照進度表自動換</button></div><p class="mute" id="autoT" style="margin-top:8px"></p><p class="mute" style="margin-top:14px;font-size:15px">學生不用動這裡。亮起來的單元才會考，點單元就會改成手動。</p><div class="chips" id="units"></div></div>
   <div class="box" id="lvBox"><h2>難度</h2><p class="mute" style="margin-top:4px">A++ 挑戰要看長句結構、前後文，或同時判斷兩個文法點。</p><div class="chips" id="lv"></div></div>
   <div class="box" id="topicBox"><h2>選一個主題練 8 題</h2><div id="topics"></div><div class="chips" style="border-top:2px solid var(--line);padding-top:14px"><button id="b6">也考第六冊的句型</button></div><p class="mute" style="margin-top:8px;font-size:15px">包括 used to、neither…nor、so…that、too…to、So do I。教過再打開。</p></div>
 </section>
@@ -136,13 +136,13 @@ nav button,nav button:active{flex:0 1 200px;background:transparent;box-shadow:no
 </style>
 <nav id="nav"><button data-v="today">今天</button><button data-v="weak">弱點</button></nav>
 
-<script src="items.js?v=d66209b7"></script>
-<script src="words.js?v=d66209b7"></script>
-<script src="hard.js?v=d66209b7"></script>
-<script src="gen.js?v=d66209b7"></script>
-<script src="logic.js?v=d66209b7"></script>
-<script src="app.js?v=d66209b7"></script>
-<script src="site.js?v=d66209b7"></script>
+<script src="items.js?v=d55bbb0d"></script>
+<script src="words.js?v=d55bbb0d"></script>
+<script src="hard.js?v=d55bbb0d"></script>
+<script src="gen.js?v=d55bbb0d"></script>
+<script src="logic.js?v=d55bbb0d"></script>
+<script src="app.js?v=d55bbb0d"></script>
+<script src="site.js?v=d55bbb0d"></script>
 <script>
 /* 保險：程式沒有正常啟動（多半是手機留著舊檔），就重新抓一次檔案再開；還是不行就告訴他怎麼做 */
 (async () => {

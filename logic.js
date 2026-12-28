@@ -25,6 +25,16 @@ const grade = (c, r, today) => {
   return c;
 };
 
+/* 單字範圍的進度表，每週一換。[開始日, 單元, {n 每天幾疊, rev 複習週, note}]，2027-05-15 會考 */
+const span = (a, b) => [...Array(b - a + 1)].map((_, i) => a + i);
+const PLAN = [
+  ["2026-12-28",[5]], ["2027-01-04",[6]], ["2027-01-11",[7]], ["2027-01-18",span(5,7),{rev:1,note:"段考考完再做"}],
+  ["2027-01-25",[8,9],{n:2}], ["2027-02-01",[10]], ["2027-02-08",[11,12],{n:2}], ["2027-02-15",span(5,12),{rev:1}],
+  ["2027-02-22",[13,14]], ["2027-03-01",[15]], ["2027-03-08",[16]], ["2027-03-15",[17]], ["2027-03-22",span(13,17),{rev:1}],
+  ["2027-03-29",[18,19]], ["2027-04-05",[20,21]], ["2027-04-12",span(18,21),{rev:1}], ["2027-04-19",span(22,24)], ["2027-04-26",span(5,24),{rev:1}]
+].map(([d, units, o]) => ({d:dayOf(d), units, n:1, rev:0, note:"", ...o}));
+const planOf = t => { let i = 0; while (PLAN[i + 1] && PLAN[i + 1].d <= t) i++; return {...PLAN[i], next:PLAN[i + 1]} };
+
 const VOC = new Set(["wd","sp","mn"]);
 const flat = (items, packs, words) => {
   const out = [], sp = Object.fromEntries((items.sp || []).map(x => [x[1], x])), used = new Set();
@@ -72,10 +82,11 @@ const ORDERS = {voc:["wd","wd","wd","mn","wd","wd","wd","sp"], gram:["h","g","h"
 const pick = (all, cards, size, today, opt = {}) => {
   const rnd = opt.rnd || Math.random, ORDER = ORDERS[opt.cat] || ORDERS.voc;
   const use = all.filter(q => (!opt.cat || q.cat === opt.cat) && (!opt.tag || q.tag === opt.tag) && (!opt.kind || q.k === opt.kind) && (q.k !== "wd" || !opt.units || opt.units.includes(q.u) && (opt.mode !== "co" || q.ph) && (opt.mode !== "df" || q.df)) && (!opt.sub || q.sub === opt.sub) && (q.cat !== "gram" || q.u || (!opt.lv || q.lv === opt.lv) && (opt.b6 || !q.b6)));
-  const due = use.filter(q => cards[q.id] && cards[q.id].d <= today).sort((a,b) => cards[a.id].d - cards[b.id].d || cards[a.id].b - cards[b.id].b);
+  const wrong = q => cards[q.id].ok < cards[q.id].n ? 1 : 0; /* 複習週：錯過的先考，到期的都考完才出新題 */
+  const due = use.filter(q => cards[q.id] && cards[q.id].d <= today).sort((a,b) => (opt.rev ? wrong(b) - wrong(a) : 0) || cards[a.id].d - cards[b.id].d || cards[a.id].b - cards[b.id].b);
   const fresh = use.filter(q => !cards[q.id]);
   /* 欠的複習超過一疊就少出新題，超過兩疊單字先停、文法只留 1 題，免得一直是同一批 */
-  const keep = Math.min(fresh.length, due.length > size * 2 ? (opt.cat === "gram" ? 1 : 0) : Math.ceil(size / (due.length > size ? 8 : 4))), out = due.slice(0, size - keep);
+  const keep = opt.rev ? 0 : Math.min(fresh.length, due.length > size * 2 ? (opt.cat === "gram" ? 1 : 0) : Math.ceil(size / (due.length > size ? 8 : 4))), out = due.slice(0, size - keep);
   const by = {}; for (const q of fresh) (by[q.id.startsWith("u-") ? "u" : q.cat === "gram" ? q.sub : q.k] ||= []).push(q);
   for (const k in by) if (k !== "u") by[k].sort((a,b) => hash(a.id + "x") < hash(b.id + "x") ? -1 : 1);
   if (opt.cat === "gram") { /* 主題輪流，會考常考的主題多出一點 */
@@ -85,7 +96,7 @@ const pick = (all, cards, size, today, opt = {}) => {
     by.next = next;
   }
   while (by.u?.length && out.length < size) out.push(by.u.shift());
-  if (by.wd) { /* 軌道二和軌道一輪流出新字 */ const [x, y] = [2, 1].map(t => by.wd.filter(q => q.t === t)); by.wd = []; while (x.length || y.length) for (const v of [x, y]) if (v.length) by.wd.push(v.shift()) }
+  if (by.wd) by.wd.sort((a, b) => b.t - a.t); /* 先出軌道二，出完才出軌道一 */
   const seen = use.length - fresh.length; let i = seen, idle = 0;
   while (out.length < size && idle < ORDER.length) { const k = ORDER[i++ % ORDER.length], q = by.next ? by.next(k) : by[k]?.shift(); if (q) { out.push(q); idle = 0 } else idle++ }
   if (opt.drill && opt.cat === "gram") { /* 指定練習：沒做過的情境題約一半，其餘用會換句子的模板補滿 */
@@ -125,5 +136,5 @@ const report = (all, log, today) => {
   if (cl.length) out.push("", "他覺得自己的寫法也對，請老師看", ...cl.slice(0, 6));
   return out.join("\n");
 };
-return {KIND, SUB, MODE, MTAG, POS, modeOf, choices, near, DONE, day, dayOf, md, grade, flat, pick, stats, report, answerOf, askOf};
+return {PLAN, planOf, KIND, SUB, MODE, MTAG, POS, modeOf, choices, near, DONE, day, dayOf, md, grade, flat, pick, stats, report, answerOf, askOf};
 })();
